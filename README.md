@@ -2,6 +2,8 @@
 
 Webox-node can execute js file through node-cli, just like CGI. It can also load js file as commonjs module, just like PHP and ASP.
 
+Requires Node.js 22.22.0 or newer.
+
 ## install
 
 ```shell
