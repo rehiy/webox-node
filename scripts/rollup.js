@@ -1,4 +1,4 @@
-const shell = require('shelljs');
+const { rmSync, copyFileSync } = require('node:fs');
 
 const commonjs = require('@rollup/plugin-commonjs');
 const json = require('@rollup/plugin-json');
@@ -7,13 +7,11 @@ const replace = require('@rollup/plugin-replace');
 const run = require('@rollup/plugin-run');
 const terser = require('@rollup/plugin-terser');
 
-const copy = require('rollup-plugin-copy');
-
 //////////////////////////////////////////////////////////////////////
 
 const dev = process.env.ROLLUP_WATCH === 'true';
 
-shell.rm('-rf', 'dist');
+rmSync('dist', { recursive: true, force: true });
 
 module.exports = {
     input: ['src/main.js', 'src/cli.js'],
@@ -26,11 +24,12 @@ module.exports = {
     external: [
     ],
     plugins: [
-        copy({
-            targets: [
-                { src: 'README.md', dest: 'dist' }
-            ]
-        }),
+        {
+            name: 'copy-readme',
+            writeBundle() {
+                copyFileSync('README.md', 'dist/README.md');
+            }
+        },
         resolve({
             browser: false
         }),
