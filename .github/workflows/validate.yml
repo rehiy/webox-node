@@ -1,0 +1,26 @@
+name: Validate Node server
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run build
+      - name: Smoke test static, CGI and CommonJS requests
+        run: |
+          node dist/cli.js 127.0.0.1:18343 webroot > /tmp/webox.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/webox.log' EXIT
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:18343/ | grep 'Webox Home'
+          curl -fsS http://127.0.0.1:18343/hello.cgi | grep 'hello.cgi'
+          curl -fsS http://127.0.0.1:18343/hello.cjs | grep 'hello.cjs'
